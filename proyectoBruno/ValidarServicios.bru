@@ -1,0 +1,20 @@
+meta {
+  name: ValidarServicios
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:8080/bce-sef-ws-bke/api/tramite/ping
+  body: none
+  auth: inherit
+}
+
+body:json {
+  {}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

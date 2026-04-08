@@ -1,0 +1,23 @@
+meta {
+  name: SEFWSQADetalleFormulario
+  type: http
+  seq: 7
+}
+
+post {
+  url: https://sefwsqa.bce.fin.ec/sef/api/tramite/informacion
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "tipoIdentificacion":"C",
+    "identificacion":"0921273181"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

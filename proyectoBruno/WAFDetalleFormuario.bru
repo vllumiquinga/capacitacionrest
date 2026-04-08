@@ -1,0 +1,23 @@
+meta {
+  name: WAFDetalleFormuario
+  type: http
+  seq: 5
+}
+
+post {
+  url: https://172.28.1.116:443/sef/api/tramite/informacion
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "tipoIdentificacion":"C",
+    "identificacion":"0921273181"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

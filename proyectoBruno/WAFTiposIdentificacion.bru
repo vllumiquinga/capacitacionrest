@@ -1,0 +1,20 @@
+meta {
+  name: WAFTiposIdentificacion
+  type: http
+  seq: 6
+}
+
+post {
+  url: https://172.28.1.116:443/sef/api/tramite/tipo-identificacion
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
