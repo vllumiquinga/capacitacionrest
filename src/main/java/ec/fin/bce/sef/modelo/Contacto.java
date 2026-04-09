@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name="contacto")
+@Table(name="sef_contacto")
 public class Contacto implements Serializable {
 	private static final long serialVersionUID = 1L;
 
