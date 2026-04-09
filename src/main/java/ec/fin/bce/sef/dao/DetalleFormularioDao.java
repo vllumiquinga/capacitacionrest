@@ -55,10 +55,13 @@ public class DetalleFormularioDao extends GenericoDao<SefDetalleFormulario, Seri
         Join tenedorFormulario = formulario.join("sefTenedor", JoinType.INNER);
 
         cq.multiselect(formulario.get("id").get("numFormulario"), tenedorFormulario.get("ciTenedor"),
-                formulario.get(Constantes.FECHA_RECEPCION_BCE), detalleFormulario.get("qtxEspecie"), detalleFormulario.get("codEstado"),
-                tenedorFormulario.get("tipIdentificacion"), especie.get("nomEspecie"), tenedorInstitucion.get("nomTenedor"));
+                formulario.get(Constantes.FECHA_RECEPCION_BCE), detalleFormulario.get("qtxEspecie"),
+                detalleFormulario.get("codEstado"),
+                tenedorFormulario.get("tipIdentificacion"), especie.get("nomEspecie"),
+                tenedorInstitucion.get("nomTenedor"));
 
-        Predicate[] predicates = this.obtenerPedicadosConsulta(cb, consulta, formulario, tenedorFormulario).toArray(new Predicate[0]);
+        Predicate[] predicates = this.obtenerPedicadosConsulta(cb, consulta, formulario, tenedorFormulario)
+                .toArray(new Predicate[0]);
         cq.where(predicates);
         cq.orderBy(cb.desc(formulario.get(Constantes.FECHA_RECEPCION_BCE)));
 
@@ -68,13 +71,16 @@ public class DetalleFormularioDao extends GenericoDao<SefDetalleFormulario, Seri
             throw new SefException("Con los criterios enviados no existen datos");
         }
         return resultados.stream()
-                .map(t -> new InformacionFormularioDto(t.get(0, String.class), t.get(1, String.class), t.get(2, LocalDate.class),
-                        t.get(3, BigDecimal.class), t.get(4, String.class), t.get(5, String.class), t.get(6, String.class),
+                .map(t -> new InformacionFormularioDto(t.get(0, String.class), t.get(1, String.class),
+                        t.get(2, LocalDate.class),
+                        t.get(3, BigDecimal.class), t.get(4, String.class), t.get(5, String.class),
+                        t.get(6, String.class),
                         t.get(7, String.class)))
                 .toList();
     }
 
-    private List<Predicate> obtenerPedicadosConsulta(CriteriaBuilder cb, ConsultaFormularioDto consulta, Join formulario,
+    private List<Predicate> obtenerPedicadosConsulta(CriteriaBuilder cb, ConsultaFormularioDto consulta,
+            Join formulario,
             Join tenedorFormulario) {
 
         LocalDate fechaLimite = LocalDate.now().minusYears(consulta.getAniosVigencia());
