@@ -19,5 +19,10 @@ public class ContactoServicioImpl implements ContactoServicio {
 	public List<Contacto> obtenerContactos() throws SefException {		
 		return contactoDao.findAll();
 	}
+	
+	@Override
+	public void crearContacto(Contacto nuevoConacto) throws SefException {		
+		contactoDao.create(nuevoConacto);
+	}
 
 }
