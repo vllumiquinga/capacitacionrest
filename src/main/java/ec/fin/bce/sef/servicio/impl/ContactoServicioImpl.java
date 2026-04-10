@@ -25,4 +25,21 @@ public class ContactoServicioImpl implements ContactoServicio {
 		contactoDao.create(nuevoConacto);
 	}
 
+	@Override
+	public Contacto obtenerContacto(Contacto buscaContacto) throws SefException {
+		return contactoDao.find(buscaContacto.getId());
+
+	}
+
+	@Override
+	public void actualizaContacto(Contacto actContacto) throws SefException {
+		contactoDao.merge(actContacto);
+		
+	}
+
+	@Override
+	public void eliminaContacto(Contacto borraContacto) throws SefException {
+		contactoDao.remove(borraContacto);		
+	}
+
 }

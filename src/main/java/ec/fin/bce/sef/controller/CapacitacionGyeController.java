@@ -61,6 +61,52 @@ public class CapacitacionGyeController {
 		}
 	}
 	
+	@POST
+	@Produces(MediaType.APPLICATION_JSON)
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Path("buscaContacto")
+	public Response buscaContacto(Contacto buscaContacto) {
+		try {
+			return Response.status(Response.Status.OK).entity(contactoServicio.obtenerContacto(buscaContacto))
+					.encoding(StandardCharsets.UTF_8.name()).build();
+		} catch (Exception e) {
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+					.entity(new RespuestaGeneralDto(Boolean.TRUE, e.getMessage(), null))
+					.encoding(StandardCharsets.UTF_8.name()).build();
+		}
+	}
 	
-
+	@POST
+	@Produces(MediaType.APPLICATION_JSON)
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Path("actualizaContacto")
+	public Response actualizaContacto(Contacto actContacto) {
+		try {
+			contactoServicio.actualizaContacto(actContacto);
+			return Response.status(Response.Status.OK)
+					.entity(new RespuestaGeneralDto(Boolean.FALSE, "Contacto actualizado exitosamente", null))
+					.encoding(StandardCharsets.UTF_8.name()).build();
+		} catch (Exception e) {
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+					.entity(new RespuestaGeneralDto(Boolean.TRUE, e.getMessage(), null))
+					.encoding(StandardCharsets.UTF_8.name()).build();
+		}
+	}
+	
+	@POST
+	@Produces(MediaType.APPLICATION_JSON)
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Path("eliminaContacto")
+	public Response eliminaContacto(Contacto borraContacto) {
+		try {
+			contactoServicio.eliminaContacto(borraContacto);
+			return Response.status(Response.Status.OK)
+					.entity(new RespuestaGeneralDto(Boolean.FALSE, "Contacto eliminado exitosamente", null))
+					.encoding(StandardCharsets.UTF_8.name()).build();
+		} catch (Exception e) {
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+					.entity(new RespuestaGeneralDto(Boolean.TRUE, e.getMessage(), null))
+					.encoding(StandardCharsets.UTF_8.name()).build();
+		}
+	}
 }
