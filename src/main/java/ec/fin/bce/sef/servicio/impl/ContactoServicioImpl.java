@@ -36,4 +36,13 @@ public class ContactoServicioImpl implements ContactoServicio {
 		}
 	}
 
+	@Override
+	public void crearContactos(List<Contacto> contactos) throws SefException {
+		if (contactos != null) {
+			for (Contacto contacto : contactos) {
+				this.crearContacto(contacto);
+			}
+		}
+	}
+
 }

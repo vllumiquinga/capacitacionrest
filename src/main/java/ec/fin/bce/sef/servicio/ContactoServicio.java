@@ -12,4 +12,6 @@ public interface ContactoServicio {
 	public List<Contacto> obtenerContactos() throws SefException;
 	
 	public void crearContacto(Contacto nuevoConacto) throws SefException;	
+	
+	public void crearContactos(List<Contacto> contactos) throws SefException;
 }
