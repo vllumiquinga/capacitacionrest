@@ -14,6 +14,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import ec.fin.bce.sef.dto.RespuestaGeneralDto;
 import ec.fin.bce.sef.dto.HateoasWrapper;
+import ec.fin.bce.sef.dto.ConsultaContactoDto;
 import ec.fin.bce.sef.modelo.Contacto;
 import ec.fin.bce.sef.servicio.ContactoServicio;
 import jakarta.enterprise.context.RequestScoped;
@@ -23,6 +24,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.validation.Valid;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -80,7 +82,7 @@ public class CapacitacionGyeController {
 	@APIResponses(value = {
 			@APIResponse(responseCode = "200", description = "Contacto creado exitosamente", content = @Content(mediaType = "application/json", schema = @Schema(implementation = HateoasWrapper.class))),
 			@APIResponse(responseCode = "500", description = "Error interno del servidor") })
-	public Response crearContacto(Contacto nuevoContacto) {
+	public Response crearContacto(@Valid Contacto nuevoContacto) {
 		try {
 			contactoServicio.crearContacto(nuevoContacto);
 			RespuestaGeneralDto respuesta = new RespuestaGeneralDto(Boolean.FALSE, "Contacto creado exitosamente", null);
@@ -103,11 +105,37 @@ public class CapacitacionGyeController {
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Path("contactos")
 	@Operation(summary = "Crear Contactos", description = "Endpoint para crear contactos en lote")
-	public Response crearContactos(List<Contacto> listaContactos) {
+	public Response crearContactos(@Valid List<Contacto> listaContactos) {
 		try {
 			contactoServicio.crearContactos(listaContactos);
 			return Response.status(Response.Status.OK)
 					.entity(new RespuestaGeneralDto(Boolean.FALSE, "Contactos creados exitosamente", null))
+					.encoding(StandardCharsets.UTF_8.name()).build();
+		} catch (Exception e) {
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+					.entity(new RespuestaGeneralDto(Boolean.TRUE, e.getMessage(), null))
+					.encoding(StandardCharsets.UTF_8.name()).build();
+		}
+	}
+
+	@POST
+	@Produces(MediaType.APPLICATION_JSON)
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Path("buscar")
+	@Operation(summary = "Buscar contactos", description = "Endpoint para buscar contactos con filtros dinámicos (LIKE)")
+	@RequestBody(description = "Criterios de búsqueda para filtrar contactos", required = true, content = @Content(mediaType = "application/json", schema = @Schema(implementation = ConsultaContactoDto.class), examples = {
+			@ExampleObject(name = "Ejemplo de búsqueda", value = "{\"apellidos\": \"Perez\", \"correo\": \"bce.fin.ec\"}") }))
+	@APIResponses(value = {
+			@APIResponse(responseCode = "200", description = "Búsqueda realizada exitosamente", content = @Content(mediaType = "application/json", schema = @Schema(implementation = HateoasWrapper.class))),
+			@APIResponse(responseCode = "500", description = "Error interno del servidor") })
+	public Response buscarContactos(@Valid ConsultaContactoDto consulta) {
+		try {
+			List<Contacto> resultados = contactoServicio.buscarContactos(consulta);
+			HateoasWrapper<List<Contacto>> wrapper = new HateoasWrapper<>(resultados);
+			wrapper.addLink("self", uriInfo.getAbsolutePath().toString());
+			wrapper.addLink("listado", uriInfo.getBaseUriBuilder().path(CapacitacionGyeController.class).path("contactos").build().toString());
+
+			return Response.status(Response.Status.OK).entity(wrapper)
 					.encoding(StandardCharsets.UTF_8.name()).build();
 		} catch (Exception e) {
 			return Response.status(Response.Status.INTERNAL_SERVER_ERROR)

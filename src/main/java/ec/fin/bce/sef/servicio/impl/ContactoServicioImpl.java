@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import ec.fin.bce.sef.dao.ContactoDao;
+import ec.fin.bce.sef.dto.ConsultaContactoDto;
 import ec.fin.bce.sef.exception.SefException;
 import ec.fin.bce.sef.modelo.Contacto;
 import ec.fin.bce.sef.servicio.ContactoServicio;
@@ -20,6 +21,11 @@ public class ContactoServicioImpl implements ContactoServicio {
 	@Override
 	public List<Contacto> obtenerContactos() throws SefException {
 		return contactoDao.findAll();
+	}
+
+	@Override
+	public List<Contacto> buscarContactos(ConsultaContactoDto consulta) throws SefException {
+		return contactoDao.buscarPorFiltros(consulta);
 	}
 
 	@Override
