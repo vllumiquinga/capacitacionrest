@@ -15,6 +15,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import ec.fin.bce.sef.dto.RespuestaGeneralDto;
 import ec.fin.bce.sef.dto.HateoasWrapper;
 import ec.fin.bce.sef.dto.ConsultaContactoDto;
+import ec.fin.bce.sef.dto.ContactoDto;
 import ec.fin.bce.sef.modelo.Contacto;
 import ec.fin.bce.sef.servicio.ContactoServicio;
 import jakarta.enterprise.context.RequestScoped;
@@ -61,7 +62,8 @@ public class CapacitacionGyeController {
 		try {
 			HateoasWrapper<List<Contacto>> wrapper = new HateoasWrapper<>(contactoServicio.obtenerContactos());
 			wrapper.addLink("self", uriInfo.getAbsolutePath().toString());
-			wrapper.addLink("crear", uriInfo.getBaseUriBuilder().path(CapacitacionGyeController.class).path("contacto").build().toString());
+			wrapper.addLink("crear", uriInfo.getBaseUriBuilder().path(CapacitacionGyeController.class).path("contacto")
+					.build().toString());
 
 			return Response.status(Response.Status.OK).entity(wrapper)
 					.encoding(StandardCharsets.UTF_8.name()).build();
@@ -85,10 +87,12 @@ public class CapacitacionGyeController {
 	public Response crearContacto(@Valid Contacto nuevoContacto) {
 		try {
 			contactoServicio.crearContacto(nuevoContacto);
-			RespuestaGeneralDto respuesta = new RespuestaGeneralDto(Boolean.FALSE, "Contacto creado exitosamente", null);
+			RespuestaGeneralDto respuesta = new RespuestaGeneralDto(Boolean.FALSE, "Contacto creado exitosamente",
+					null);
 			HateoasWrapper<RespuestaGeneralDto> wrapper = new HateoasWrapper<>(respuesta);
 			wrapper.addLink("self", uriInfo.getAbsolutePath().toString());
-			wrapper.addLink("listado", uriInfo.getBaseUriBuilder().path(CapacitacionGyeController.class).path("contactos").build().toString());
+			wrapper.addLink("listado", uriInfo.getBaseUriBuilder().path(CapacitacionGyeController.class)
+					.path("contactos").build().toString());
 
 			return Response.status(Response.Status.OK)
 					.entity(wrapper)
@@ -133,7 +137,8 @@ public class CapacitacionGyeController {
 			List<Contacto> resultados = contactoServicio.buscarContactos(consulta);
 			HateoasWrapper<List<Contacto>> wrapper = new HateoasWrapper<>(resultados);
 			wrapper.addLink("self", uriInfo.getAbsolutePath().toString());
-			wrapper.addLink("listado", uriInfo.getBaseUriBuilder().path(CapacitacionGyeController.class).path("contactos").build().toString());
+			wrapper.addLink("listado", uriInfo.getBaseUriBuilder().path(CapacitacionGyeController.class)
+					.path("contactos").build().toString());
 
 			return Response.status(Response.Status.OK).entity(wrapper)
 					.encoding(StandardCharsets.UTF_8.name()).build();
@@ -144,4 +149,86 @@ public class CapacitacionGyeController {
 		}
 	}
 
+	@GET
+	@Produces(MediaType.APPLICATION_JSON)
+	@Path("contactos/jpa")
+	@Operation(summary = "Obtener contactos DTO", description = "Endpoint para obtener la lista de contactos usando DTOs y JPA directamente")
+	@APIResponses(value = {
+			@APIResponse(responseCode = "200", description = "Lista de contactos DTO obtenida exitosamente", content = @Content(mediaType = "application/json", schema = @Schema(implementation = HateoasWrapper.class))),
+			@APIResponse(responseCode = "500", description = "Error interno del servidor") })
+	public Response obtenerContactosJpa() {
+		try {
+			List<ContactoDto> resultados = contactoServicio.buscarContactosJpa();
+			HateoasWrapper<List<ContactoDto>> wrapper = new HateoasWrapper<>(resultados);
+			wrapper.addLink("self", uriInfo.getAbsolutePath().toString());
+			wrapper.addLink("crear",
+					uriInfo.getBaseUriBuilder().path(CapacitacionGyeController.class).path("contacto/jpa")
+							.build().toString());
+
+			return Response.status(Response.Status.OK).entity(wrapper)
+					.encoding(StandardCharsets.UTF_8.name()).build();
+		} catch (Exception e) {
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+					.entity(new RespuestaGeneralDto(Boolean.TRUE, "Error al obtener contactos JPA: " + e.getMessage(),
+							null))
+					.build();
+		}
+	}
+
+	@POST
+	@Produces(MediaType.APPLICATION_JSON)
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Path("contacto/jpa")
+	@Operation(summary = "Crear Contacto JPA", description = "Endpoint para crear un contacto con sus direcciones usando DTO")
+	@RequestBody(description = "Datos del contacto y sus direcciones", required = true, content = @Content(mediaType = "application/json", schema = @Schema(implementation = ContactoDto.class)))
+	@APIResponses(value = {
+			@APIResponse(responseCode = "200", description = "Contacto creado exitosamente", content = @Content(mediaType = "application/json", schema = @Schema(implementation = HateoasWrapper.class))),
+			@APIResponse(responseCode = "500", description = "Error interno del servidor") })
+	public Response crearContactoJpa(@Valid ContactoDto contactoDto) {
+		try {
+			contactoServicio.crearContactoJpa(contactoDto);
+			RespuestaGeneralDto respuesta = new RespuestaGeneralDto(Boolean.FALSE,
+					"Contacto y direcciones creados exitosamente",
+					null);
+			HateoasWrapper<RespuestaGeneralDto> wrapper = new HateoasWrapper<>(respuesta);
+			wrapper.addLink("self", uriInfo.getAbsolutePath().toString());
+			wrapper.addLink("listado", uriInfo.getBaseUriBuilder().path(CapacitacionGyeController.class)
+					.path("contactos/jpa").build().toString());
+
+			return Response.status(Response.Status.OK)
+					.entity(wrapper)
+					.encoding(StandardCharsets.UTF_8.name()).build();
+		} catch (Exception e) {
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+					.entity(new RespuestaGeneralDto(Boolean.TRUE, "Error al crear contacto JPA: " + e.getMessage(),
+							null))
+					.build();
+		}
+	}
+
+	@POST
+	@Produces(MediaType.APPLICATION_JSON)
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Path("buscar/jpa")
+	@Operation(summary = "Buscar contactos JPA", description = "Endpoint para buscar contactos con filtros dinámicos retornando DTOs")
+	@RequestBody(description = "Criterios de búsqueda", required = true, content = @Content(mediaType = "application/json", schema = @Schema(implementation = ConsultaContactoDto.class)))
+	@APIResponses(value = {
+			@APIResponse(responseCode = "200", description = "Búsqueda realizada exitosamente", content = @Content(mediaType = "application/json", schema = @Schema(implementation = HateoasWrapper.class))),
+			@APIResponse(responseCode = "500", description = "Error interno del servidor") })
+	public Response buscarContactosJpa(@Valid ConsultaContactoDto consulta) {
+		try {
+			List<ContactoDto> resultados = contactoServicio.buscarContactosJpa(consulta);
+			HateoasWrapper<List<ContactoDto>> wrapper = new HateoasWrapper<>(resultados);
+			wrapper.addLink("self", uriInfo.getAbsolutePath().toString());
+			wrapper.addLink("listado", uriInfo.getBaseUriBuilder().path(CapacitacionGyeController.class)
+					.path("contactos/jpa").build().toString());
+
+			return Response.status(Response.Status.OK).entity(wrapper)
+					.encoding(StandardCharsets.UTF_8.name()).build();
+		} catch (Exception e) {
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+					.entity(new RespuestaGeneralDto(Boolean.TRUE, "Error en búsqueda JPA: " + e.getMessage(), null))
+					.build();
+		}
+	}
 }

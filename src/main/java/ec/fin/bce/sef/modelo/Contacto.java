@@ -1,17 +1,21 @@
 package ec.fin.bce.sef.modelo;
 
 import java.io.Serializable;
+import java.util.List;
 
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -49,4 +53,8 @@ public class Contacto implements Serializable {
 	@Column(name="correo", nullable=false, length=150)
 	@Schema(description = "Correo electrónico institucional o personal", example = "juan.perez@test.fin.ec", required = true)
 	private String correo;
+
+	@OneToMany(mappedBy = "contacto", cascade = CascadeType.ALL, orphanRemoval = true)
+	@Schema(description = "Lista de direcciones del contacto")
+	private List<Direccion> direcciones;
 }
