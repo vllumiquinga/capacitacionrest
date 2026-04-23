@@ -12,8 +12,8 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
-import ec.fin.bce.sef.dto.RespuestaGeneralDto;
 import ec.fin.bce.sef.dto.HateoasWrapper;
+import ec.fin.bce.sef.dto.RespuestaGeneralDto;
 import ec.fin.bce.sef.modelo.Contacto;
 import ec.fin.bce.sef.servicio.ContactoServicio;
 import jakarta.enterprise.context.RequestScoped;
