@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import ec.fin.bce.sef.dao.ContactoDao;
+import ec.fin.bce.sef.dao.ContactoMongoDao;
 import ec.fin.bce.sef.dto.ConsultaContactoDto;
 import ec.fin.bce.sef.dto.ContactoDto;
 import ec.fin.bce.sef.dto.DireccionDto;
@@ -12,7 +13,7 @@ import ec.fin.bce.sef.modelo.Contacto;
 import ec.fin.bce.sef.modelo.Direccion;
 import ec.fin.bce.sef.servicio.ContactoServicio;
 import ec.fin.bce.sef.websocket.NotificadorWebSocket;
-import ec.fin.bce.sef.dato.ContactoMongoDao;
+
 import java.util.ArrayList;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
@@ -82,12 +83,12 @@ public class ContactoServicioImpl implements ContactoServicio {
 	}
 
 	@Override
-	public void crearContactoNosql(ContactoDto contactoDto) {
+	public void crearContactoNosql(ContactoDto contactoDto) throws SefException {
 		contactoMongoDao.insertar(contactoDto);
 	}
 
 	@Override
-	public List<ContactoDto> obtenerContactosNosql() {
+	public List<ContactoDto> obtenerContactosNosql() throws SefException {
 		return contactoMongoDao.obtenerTodos();
 	}
 

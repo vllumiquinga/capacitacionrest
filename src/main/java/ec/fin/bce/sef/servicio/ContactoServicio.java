@@ -24,4 +24,10 @@ public interface ContactoServicio {
 	public List<ContactoDto> buscarContactosJpa(ConsultaContactoDto consulta) throws SefException;
 
 	List<Contacto> buscarContactos(ConsultaContactoDto consulta) throws SefException;
+
+	public void crearContactoNosql(ContactoDto contactoDto) throws SefException;
+
+	public List<ContactoDto> obtenerContactosNosql() throws SefException;
+	
+	
 }
